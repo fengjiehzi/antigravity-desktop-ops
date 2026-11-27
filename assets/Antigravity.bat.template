@@ -1,0 +1,40 @@
+@echo off
+REM ============================================================
+REM  Antigravity per-process proxy launcher (TEMPLATE)
+REM  Scope : ONLY the Antigravity process tree uses the local proxy
+REM  Global: no system proxy change, no TUN, no registry write
+REM  Usage : copy next to Antigravity.exe as Antigravity.bat
+REM          keep pure ASCII comments and CRLF line endings
+REM  Edit  : PROXY / AG_EXE below if port or install path changes
+REM  NOTE  : use socks5:// for a mixed port. http:// CONNECT may
+REM          build a tunnel but fail the TLS handshake, which Go
+REM          reports as loadCodeAssist EOF.
+REM ============================================================
+setlocal
+
+REM Drop WorkBuddy-injected vars that break Electron startup
+set "ELECTRON_RUN_AS_NODE="
+set "NODE_OPTIONS="
+
+set "PROXY=socks5://127.0.0.1:7890"
+
+REM Go/Node backend (language_server.exe) and all child processes
+set "HTTP_PROXY=%PROXY%"
+set "HTTPS_PROXY=%PROXY%"
+set "GRPC_PROXY=%PROXY%"
+set "ALL_PROXY=%PROXY%"
+set "NO_PROXY=localhost,127.0.0.1,::1,*.local"
+set "no_proxy=%NO_PROXY%"
+
+REM Chromium network stack; --disable-quic forces UDP back to TCP
+set "AG_EXE=%LOCALAPPDATA%\Programs\antigravity\Antigravity.exe"
+if not exist "%AG_EXE%" (
+  echo [ERROR] Antigravity.exe not found: %AG_EXE%
+  echo Edit AG_EXE in %~f0
+  pause
+  exit /b 1
+)
+
+start "" "%AG_EXE%" --proxy-server=%PROXY% --disable-quic
+
+endlocal
