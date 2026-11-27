@@ -56,7 +56,7 @@ $rows | Format-Table -AutoSize
 
 ## 路径与宿主
 
-- Git Bash 的 `$HOME` 是 MSYS 路径（`/c/Users/...`），传给 **node** 会被解析成 `c:\c\Users\...` → `MODULE_NOT_FOUND`。从 Bash 调 node 时路径写 `C:/Users/...`。
+- Git Bash 的 `$HOME` 可能是 `/c/Users/<用户名>` 这样的 MSYS 路径。向 Windows 版 Node 传参时，用 `cygpath -w "$HOME"` 转成 Windows 路径，避免被解释成错误的目录而触发 `MODULE_NOT_FOUND`。
 - 从 Bash 执行工作区脚本时用正斜杠绝对路径，避免 `cd` 冗余。
 - PowerShell 工具的 shell state 不跨命令持久：环境变量、函数、别名都要在每条命令里重新设置。
 
